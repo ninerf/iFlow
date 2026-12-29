@@ -1,12 +1,42 @@
-<p align="center"><img src="Visual/iflow-app-icon-black.svg" width="84" alt="iFlow"></p>
+<div align="center">
 
-# iFlow
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Visual/iflow-mark-white.svg">
+  <img src="Visual/iflow-mark-black.svg" width="72" alt="">
+</picture>
 
-**Import iPhone and iPad footage to Windows. Resume interrupted copies and check the files against the device.**
+<h1>iFlow</h1>
 
-iFlow is an early Windows x64 desktop build. It reads shared app documents and device media through Apple Mobile Device Support. The Rust worker reads source data and rclone verifies saved bytes. The desktop has light and dark themes, a queue with pause and stop controls, and an exportable diagnostic log.
+**Import iPhone and iPad footage to Windows over USB.**<br>
+Resume after a disconnect and verify each copy against the device.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="Visual/dark.png"><img alt="iFlow transfer library on Windows" src="Visual/light.png"></picture>
+[![Windows desktop build](https://github.com/ninerf/iFlow/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/ninerf/iFlow/actions/workflows/windows.yml)
+![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
+![Early access](https://img.shields.io/badge/status-early_access-b7791f)
+
+[Get the Windows build](#get-the-windows-build) ? [Quick start](#quick-start) ? [Troubleshooting](TROUBLESHOOTING.md) ? [Build from source](#build-and-test)
+
+</div>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Visual/dark.png">
+  <img src="Visual/light.png" width="100%" alt="iFlow transfer library on Windows">
+</picture>
+
+## Import a shoot
+
+- **Choose your source.** Browse device media, Blackmagic Camera clips or documents shared by another app.
+- **Resume interrupted transfers.** Reconnect the same device to continue a saved job. Pause or stop the queue from the desktop.
+- **Check the results.** iFlow reads back each new copy before giving it its final name. A JSON report records the outcome and any duplicates.
+
+> [!IMPORTANT]
+> This early build has been tested on one iPhone. Try a small clip first and keep the originals until you have a second backup.
+
+## Get the Windows build
+
+Sign in to GitHub and open [Windows desktop builds](https://github.com/ninerf/iFlow/actions/workflows/windows.yml?query=branch%3Amain+is%3Asuccess). Choose the most recent successful push to `main`, scroll to **Artifacts** and download **iFlow-windows-x64**. Extract the entire ZIP before launching the app.
+
+These development builds are unsigned. If the artifact has expired, [build from source](#build-and-test).
 
 ## Quick start
 
@@ -21,17 +51,23 @@ iFlow is an early Windows x64 desktop build. It reads shared app documents and d
 
 - The source provides its AFC SHA-1 file checksum. rclone reads the destination back and compares it before the temporary file gets its final name. This catches accidental corruption. It is not a proof of authenticity.
 - Existing files must match the source. Conflicting files remain untouched. Two files with the same checksum can use a verified local copy to save USB bandwidth. Turn off the single-copy option to keep both destination names.
+
+<details>
+<summary>Duplicate handling, recovery and diagnostics</summary>
+
 - **Save one copy of matching files in the same folder** lets the queue reuse a verified nonempty sibling with matching content. The report maps each omitted filename to its retained path. Existing files are left untouched. This setting starts enabled for new desktop imports. On resume the engine rechecks existing files first, rebuilds its index by folder, size and digest, and verifies a retained file before skipping a duplicate. Different subfolders keep separate copies.
 - After repeated interruptions on a file of at least 512 MiB, iFlow requests checksums in 128 MiB sections and saves the completed ranges under the job ID. In that mode the Rust worker compares each section during local readback and records the whole-file SHA-1. Unsupported devices can fall back to a whole-file request.
 - iFlow stores partial files beside their destination. Progress survives disconnects and is tied to the device and source metadata. An interrupted or damaged partial must still pass the final checksum.
 - The queue waits for a stable USB listing and backs off on Apple errors. It never accepts a Trust prompt for you. A missing device can leave the queue waiting until it reconnects or you press Stop.
 - **Help & support → Diagnostics → Export to .md** saves recent events locally. Review logs before sharing. Job state and per-file receipts are in `%LOCALAPPDATA%\iFlow`.
 
+</details>
+
 See the [troubleshooting guide](TROUBLESHOOTING.md) for pairing loops, driver failures, incomplete clips and recovery.
 
 ## Compatibility
 
-This release imports to Windows from the media and file-sharing paths exposed by a paired iOS or iPadOS device. The device and app determine which folders are available. Private apps, protected libraries, cloud-only originals, backups, Apple Watch and Macs are outside this build. Hardware testing so far covers one iPhone. USB link speed is a ceiling. Device reads, reconnects, disk writes and verification all affect delivery time.
+This release imports to Windows from the media and file-sharing paths exposed by a paired iOS or iPadOS device. The device and app determine which folders are available. Private apps, protected libraries, cloud-only originals, backups, Apple Watch and Macs are outside this build. USB link speed is a ceiling. Device reads, reconnects, disk writes and verification all affect delivery time.
 
 ## Build and test
 
@@ -58,3 +94,7 @@ The build pins and checks the WebView2 SDK package and uses the supplied SVG for
 | [src/app.js](src/app.js) | Transfer selection, activity, device detail and diagnostics |
 
 The USB bridge uses version-sensitive Apple interfaces. Validate each new driver and OS combination with a small known file before relying on it for a shoot.
+
+## Reporting issues
+
+[Open an issue](https://github.com/ninerf/iFlow/issues/new) with your Windows version, device model, iOS or iPadOS version, source app and steps to reproduce the problem. Include what you expected and what happened. Remove device identifiers, personal paths and clip names from any diagnostics before posting.
