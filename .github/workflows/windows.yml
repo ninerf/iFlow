@@ -1,0 +1,21 @@
+name: Windows desktop
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable
+      - run: choco install rclone -y --no-progress
+      - run: rclone version
+      - run: cargo test --release --locked
+      - run: node --check src/app.js
+      - name: Build Windows desktop
+        shell: powershell
+        run: .\build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iFlow-windows-x64
+          path: Desktop/

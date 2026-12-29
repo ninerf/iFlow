@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    iFlow
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      --bg: #181818;
+      --side: #232323;
+      --panel: #1d1d1d;
+      --line: #343434;
+      --sel: #353535;
+      --ink: #f2f2f2;
+      --muted: #aaa;
+      --ok: #a5c7ac;
+      --slate: #82929d;
+      --violet: #a197af;
+      color-scheme: dark;
+      font:
+        13px/1.5 Switzer,
+        "Segoe UI",
+        sans-serif;
+    }
+    html.light {
+      --bg: #f9f9f9;
+      --side: #efefef;
+      --panel: white;
+      --line: #dedede;
+      --sel: #e2e2e2;
+      --ink: #181818;
+      --muted: #636363;
+      --ok: #416d4e;
+      --slate: #506273;
+      --violet: #736184;
+      color-scheme: light;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      display: grid;
+      grid-template-columns: 226px 1fr;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+    button,
+    input,
+    select {
+      color: inherit;
+      font: inherit;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: transparent;
+      padding: 7px 12px;
+      min-width: 0;
+    }
+    button,
+    .row,
+    header,
+    footer,
+    .logo,
+    .entry,
+    .head,
+    nav,
+    .bottom {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 550;
+      transition: background 0.1s;
+      text-align: left;
+    }
+    button:hover,
+    button.active,
+    .entry:hover {
+      background: var(--sel);
+      color: var(--ink);
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--slate);
+      outline-offset: 2px;
+    }
+    .primary {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .primary:hover {
+      color: var(--bg);
+      background: var(--ink);
+      opacity: 0.84;
+    }
+    button.flat,
+    aside button,
+    nav button {
+      border: 0;
+    }
+    svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    aside {
+      background: var(--side);
+      border-right: 1px solid var(--line);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+    }
+    aside button {
+      width: 100%;
+      height: 35px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 7px 8px;
+    }
+    aside small {
+      margin: 24px 8px 7px;
+      font-size: 11px;
+      letter-spacing: 0.35px;
+      font-weight: 550;
+    }
+    small,
+    .muted,
+    header,
+    footer,
+    .head {
+      color: var(--muted);
+    }
+    small {
+      font-size: 11.5px;
+    }
+    header,
+    .logo,
+    .traffic {
+      -webkit-app-region: drag;
+    }
+    .traffic {
+      display: flex;
+      gap: 6px;
+      padding: 2px 3px;
+      height: 16px;
+    }
+    .traffic button {
+      width: 11px;
+      height: 11px;
+      min-height: 11px;
+      border-radius: 100%;
+      background: #f16e67;
+      padding: 0;
+    }
+    .traffic button:nth-child(2) {
+      background: #eebd61;
+    }
+    .traffic button:nth-child(3) {
+      background: #80bb84;
+    }
+    .logo {
+      padding: 21px 6px 16px;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+    }
+    .logo svg {
+      width: 24px;
+      height: 25px;
+    }
+    .logo button,
+    .bottom button {
+      width: auto;
+    }
+    .grow {
+      flex: 1;
+      min-width: 0;
+    }
+    .bottom {
+      border-top: 1px solid var(--line);
+      padding: 9px 5px 0;
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      border-radius: 50%;
+      height: 6px;
+      width: 6px;
+      background: var(--slate);
+      flex-shrink: 0;
+    }
+    .ok {
+      background: var(--ok);
+    }
+    .purple {
+      background: var(--violet);
+    }
+    main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header,
+    footer {
+      padding: 0 25px;
+      font-size: 12px;
+      min-height: 51px;
+      border-bottom: 1px solid var(--line);
+    }
+    header b {
+      color: var(--ink);
+    }
+    footer {
+      border: 0;
+      border-top: 1px solid var(--line);
+      min-height: 39px;
+      font-size: 11px;
+    }
+    header button,
+    footer button {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+    article {
+      padding: 23px 28px 16px;
+      overflow: auto;
+      flex: 1;
+    }
+    h1 {
+      font-size: 30px;
+      line-height: 36px;
+      margin: 0 0 7px;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 15px;
+      margin: 0;
+    }
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+    .intro {
+      align-items: flex-end;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 20px 0 24px;
+    }
+    .card {
+      background: var(--panel);
+      display: block;
+      position: relative;
+      padding: 11px 15px 12px;
+      border-radius: 10px;
+    }
+    .card strong,
+    .card small,
+    .entry b,
+    .entry small,
+    .clip {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card strong {
+      font-weight: 600;
+      margin: 8px 0 1px;
+    }
+    .card small {
+      font-weight: 400;
+    }
+    .tile {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      background: var(--side);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .card > svg {
+      position: absolute;
+      top: 14px;
+      right: 13px;
+      color: var(--muted);
+      width: 14px;
+    }
+    .controls {
+      margin: 12px 0;
+    }
+    .controls input {
+      max-width: 230px;
+      width: 23vw;
+      padding: 6px 11px;
+    }
+    nav {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      gap: 0;
+      padding: 2px;
+    }
+    nav button {
+      font-weight: 400;
+      color: var(--muted);
+      padding: 4px 11px;
+      font-size: 12px;
+      border-radius: 4px;
+    }
+    .table {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .entry,
+    .head {
+      display: grid;
+      grid-template-columns: minmax(210px, 2fr) minmax(88px, 1fr) minmax(90px, 1fr) minmax(75px, 0.8fr) 24px;
+      min-height: 52px;
+      padding: 5px 13px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      gap: 12px;
+    }
+    .head {
+      font-size: 11px;
+      background: var(--panel);
+      min-height: 37px;
+      border: 0;
+      font-weight: 500;
+    }
+    .entry {
+      cursor: pointer;
+    }
+    .entry b {
+      font-size: 13px;
+      font-weight: 550;
+    }
+    .entry .tile {
+      background: var(--panel);
+    }
+    .entry > span {
+      min-width: 0;
+    }
+    .entry input,
+    input[type="checkbox"] {
+      accent-color: var(--ink);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .meta {
+      margin: 11px 2px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .notice {
+      margin: 12px 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      background: var(--panel);
+      overflow-wrap: anywhere;
+    }
+    progress {
+      width: 100%;
+      height: 6px;
+      margin-top: 12px;
+      accent-color: var(--ok);
+    }
+    dialog {
+      width: min(540px, 90vw);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: inherit;
+      background: var(--panel);
+      padding: 22px;
+      box-shadow: 0 14px 60px #0005;
+    }
+    dialog::backdrop {
+      background: #0005;
+    }
+    dialog h2 {
+      font-size: 19px;
+    }
+    dialog p,
+    dialog .row,
+    dialog details {
+      margin-top: 14px;
+    }
+    dialog summary {
+      cursor: pointer;
+    }
+    dialog input,
+    dialog select {
+      width: 100%;
+      background: var(--bg);
+    }
+    dialog label {
+      margin-top: 13px;
+      display: block;
+      color: var(--muted);
+    }
+    pre {
+      font:
+        12px/1.55 Consolas,
+        monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 300px;
+      overflow: auto;
+      user-select: text;
+      background: var(--bg);
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    #msg {
+      color: var(--muted);
+      user-select: text;
+      overflow-wrap: anywhere;
+    }
+    .compact {
+      grid-template-columns: 66px 1fr;
+    }
+    .compact aside small,
+    .compact aside span,
+    .compact .logo > svg,
+    .compact aside .dot {
+      display: none;
+    }
+    .compact .traffic {
+      gap: 3px;
+    }
+    .compact aside button {
+      justify-content: center;
+    }
+    .compact .logo {
+      padding: 20px 0 12px;
+    }
+    .compact .bottom {
+      padding: 6px 0;
+    }
+    .compact .bottom button {
+      width: 100%;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 980px) {
+      body:not(.compact) {
+        grid-template-columns: 180px 1fr;
+      }
+      article {
+        padding: 20px 18px;
+      }
+      .entry,
+      .head {
+        grid-template-columns: minmax(150px, 2fr) 80px 85px 65px 20px;
+        gap: 8px;
+      }
+      .controls input {
+        max-width: 140px;
+      }
+      .card {
+        padding: 10px;
+      }
+      .controls {
+        flex-wrap: wrap;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+  </style>
+  <body>
+    <aside>
+      <div class="traffic">
+        <button title="Close" onclick="native('close')"></button
+        ><button title="Minimize" onclick="native('min')"></button
+        ><button title="Maximize" onclick="native('max')"></button>
+      </div>
+      <div class="logo">
+        <svg viewBox="20 8 280 298" fill="currentColor"><path d="MARK" /></svg><span class="grow">iFlow</span
+        ><button
+          title="Toggle sidebar"
+          data-icon="panel"
+          onclick="document.body.classList.toggle('compact')"
+        ></button>
+      </div>
+      <small>Workspace</small>
+      <button data-icon="grid" title="All transfers" id="home" class="active" onclick="library()">
+        <span>All transfers</span>
+      </button>
+      <button data-icon="phone" title="Apple device" onclick="deviceInfo()"><span>Apple device</span></button>
+      <button data-icon="pulse" title="Activity" onclick="activity()"><span>Activity</span></button>
+      <small>Sources</small>
+      <button title="Blackmagic Camera" onclick="choose(0)">
+        <i class="dot"></i><span>Blackmagic Camera</span>
+      </button>
+      <button title="Camera roll" onclick="choose(1)">
+        <i class="dot purple"></i><span>Camera roll</span>
+      </button>
+      <button title="App files" onclick="choose(2)"><i class="dot"></i><span>App files</span></button>
+      <small>Preferences</small
+      ><button title="Settings" data-icon="sun" onclick="settings()"><span>Settings</span></button
+      ><button title="Help & support" data-icon="help" onclick="help()"><span>Help & support</span></button>
+      <div class="grow"></div>
+      <div class="bottom">
+        <i id="led" class="dot"></i><span id="connection" class="grow clip">iFlow ready</span
+        ><button data-icon="moon" title="Switch appearance" onclick="theme()"></button>
+      </div>
+    </aside>
+    <main>
+      <header>
+        Workspace <span>/</span><b id="crumb">All transfers</b>
+        <div class="grow"></div>
+        <button class="flat" title="Help" data-icon="help" onclick="help()"></button
+        ><button onclick="native('github')" data-icon="star">Star us on GitHub</button>
+      </header>
+      <article>
+        <div class="row intro">
+          <div class="grow">
+            <h1 id="heading">All transfers</h1>
+            <p id="sub">Import files from your Apple device and verify every copy.</p>
+          </div>
+          <button class="primary" id="new" data-icon="plus" onclick="choose(0)">New transfer</button>
+        </div>
+        <div class="cards">
+          <button class="card" onclick="deviceInfo()">
+            <span class="tile" data-icon="phone"></span><strong id="device">Apple device</strong
+            ><small id="model">View connection details</small><svg data-arrow></svg></button
+          ><button class="card" onclick="choose(0)">
+            <span class="tile" data-icon="folder"></span><strong id="src">Choose source</strong
+            ><small id="root">Camera roll or shared app files</small><svg data-arrow></svg></button
+          ><button class="card" onclick="folder()">
+            <span class="tile" data-icon="drive"></span><strong>Save to</strong
+            ><small id="destination">Choose a folder on this PC</small><svg data-arrow></svg>
+          </button>
+        </div>
+        <div id="job" hidden class="notice">
+          <div class="row">
+            <b class="grow" id="phase" role="status"></b><small id="speed"></small
+            ><button id="pause" onclick="pauseJob()">Pause</button
+            ><button id="stop" onclick="api('stop')">Stop</button
+            ><button id="retry" onclick="api('retry')">Retry</button
+            ><button id="clear" onclick="dismiss()">Dismiss</button>
+          </div>
+          <p id="detail"></p>
+          <progress aria-label="Current file progress" id="progress" max="1" value="0"></progress>
+        </div>
+        <div class="row">
+          <h2 id="title" class="grow">Transfer library</h2>
+          <small id="count"></small>
+        </div>
+        <div class="row controls">
+          <nav id="tabs"></nav>
+          <div class="grow"></div>
+          <input
+            id="search"
+            placeholder="Search files             Ctrl K"
+            aria-label="Search files"
+            oninput="render()"
+          /><button data-icon="sort" id="sort" onclick="reverse=!reverse;render()">Sort</button>
+        </div>
+        <div id="table" class="table"></div>
+        <div class="row meta">
+          <span id="shown" class="grow"></span><button id="back" onclick="page--;render()">Previous</button
+          ><span id="page"></span><button id="next" onclick="page++;render()">Next</button>
+        </div>
+      </article>
+      <footer>
+        <span id="msg" role="status" class="grow">Originals stay on your device.</span
+        ><button id="import" class="primary" hidden onclick="start()">Transfer</button
+        ><span id="brand">iFlow</span>
+      </footer>
+    </main>
+    <dialog id="sheet">
+      <div class="row" style="margin: 0">
+        <h2 class="grow" id="sheetTitle"></h2>
+        <button class="flat" onclick="$('sheet').close()" aria-label="Close dialog">✕</button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>
